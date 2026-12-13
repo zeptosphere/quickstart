@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Start the entity server. Provisioning is a separate step: ./scripts/provision
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$HERE"
+
+[ -x .venv/bin/python ] || { echo "Not installed. Run ./scripts/install first."; exit 1; }
+[ -f config/config.json ] || { echo "No config/config.json. Run ./scripts/install first."; exit 1; }
+
+PORT="$(.venv/bin/python -c 'import json;print(json.load(open("config/config.json")).get("port", 5070))' 2>/dev/null || echo 5070)"
+if [ -f .run/port ]; then PORT="$(cat .run/port)"; fi
+if [ -f .run/pid ] && kill -0 "$(cat .run/pid)" 2>/dev/null; then
+  echo "Already running on http://127.0.0.1:$PORT (pid $(cat .run/pid))"; exit 0
+fi
+
+mkdir -p .run logs
+nohup .venv/bin/python vendor/morpheus/server.py --config config/config.json --host 127.0.0.1 --port "$PORT" \
+  > logs/server.log 2>&1 &
+echo $! > .run/pid
+echo "$PORT" > .run/port
+
+for _ in $(seq 1 40); do
+  if curl -sf "http://127.0.0.1:$PORT/health/ready" >/dev/null 2>&1; then
+    echo "Running on http://127.0.0.1:$PORT"
+    echo "Open the launchpad: http://127.0.0.1:$PORT/launchpad/"
+    exit 0
+  fi
+  sleep 0.25
+done
+
+echo "The server did not become ready. Last lines of logs/server.log:" >&2
+tail -20 logs/server.log >&2
+exit 1

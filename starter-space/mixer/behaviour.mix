@@ -1,0 +1,31 @@
+// The heartbeat — an entity that acts on its own.
+//
+// It carries a schedule and a hook; the server runs the hook every five seconds,
+// with or without a browser open, and the count survives a restart because it is
+// state of the entity, not of any process.
+//
+//   node vendor/provisioning/mixer/mixer.js starter-space/mixer/behaviour.mix http://127.0.0.1:5070 --key=dev-key-123
+
+namespace urn:dev:quickstart
+
+define heartbeatId = "urn:dev:quickstart:heartbeat"
+
+// $keep writes the field only if it is absent, so a re-run never resets the count.
+// _private.schedule is what makes the server tick it; the hook lives below.
+ensure heartbeatId {
+  "@context": "https://sodea.org/context/1",
+  "@type": "Heartbeat",
+  "title": "Heartbeat",
+  "slug": "heartbeat",
+  "note": "A scheduled entity. The count belongs to the entity, not to the server process.",
+  "ticks": { "$keep": 0 },
+  "_private": {
+    "schedule": { "hook": "onTick", "interval": "5s" }
+  }
+}
+
+hook heartbeatId.onTick: python
+def run(obj, params, save, load, delete):
+    obj["ticks"] = int(obj.get("ticks") or 0) + 1
+    save(obj)
+    return {"ticks": obj["ticks"]}

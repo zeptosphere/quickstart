@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Reset the starter space.
+#
+#   ./scripts/reset          remove the starter entities, then provision them again
+#   ./scripts/reset --keep   provision again without removing anything
+#
+# This is the only operation that deletes an entity, and it deletes only the five the
+# starter space declares (starter-space/entities.txt). Anything you created yourself
+# is left alone. The mixer has no delete instruction: removal is done through the API.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$HERE"
+
+PORT="${PORT:-$( [ -f .run/port ] && cat .run/port || echo 5070 )}"
+KEY="$(.venv/bin/python -c 'import json;print(json.load(open("config/config.json")).get("dev_api_key",""))')"
+BASE="http://127.0.0.1:$PORT"
+
+curl -sf "$BASE/health/ready" >/dev/null || { echo "The server is not running. Start it with ./scripts/start"; exit 1; }
+
+if [ "${1:-}" != "--keep" ]; then
+  echo "Removing the starter entities"
+  while read -r id; do
+    [ -n "$id" ] || continue
+    code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE "$BASE/objects/$id" -H "X-API-Key: $KEY")
+    printf '  %-40s %s\n' "$id" "$code"
+  done < starter-space/entities.txt
+fi
+
+echo "Provisioning"
+for script in starter-space/mixer/setup.mix starter-space/mixer/behaviour.mix; do
+  echo "— $(basename "$script")"
+  node vendor/provisioning/mixer/mixer.js "$script" "$BASE" --key="$KEY"
+done
+
+echo "Reset complete. The starter entities hold their initial state."

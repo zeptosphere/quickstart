@@ -1,0 +1,5 @@
+urn:dev:quickstart:workspace
+urn:dev:quickstart:question
+urn:dev:quickstart:decision
+urn:dev:quickstart:experiment
+urn:dev:quickstart:heartbeat

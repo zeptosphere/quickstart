@@ -1,0 +1,14 @@
+# Installed at ./scripts/install, never committed
+vendor/
+.venv/
+config/config.json
+data/
+logs/
+.run/
+schemas/
+
+# Local noise
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/

@@ -1,0 +1,154 @@
+:root {
+  --paper: #f6f3ee;
+  --paper-deep: #ece7de;
+  --ink: #1a1a1a;
+  --ink-soft: #6d6a63;
+  --rule: #d8d2c6;
+  --copper: #a4512e;
+  --bad: #a4271f;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --serif: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink); font-family: var(--serif);
+  overscroll-behavior: none;
+}
+
+header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--rule);
+  background: var(--paper); z-index: 2;
+}
+header h1 { font-size: 1rem; margin: 0; letter-spacing: 0.02em; }
+.label {
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.06em;
+  color: var(--ink-soft); text-transform: lowercase;
+}
+#state { margin-left: auto; }
+#rootpick {
+  font-family: var(--serif); font-size: 0.8rem; padding: 5px 8px;
+  border: 1px solid var(--rule); border-radius: 999px; background: #fffdfa;
+  color: var(--ink); max-width: 40vw;
+}
+
+/* on a phone the count and the three buttons do not share one line politely */
+@media (max-width: 470px) {
+  header { flex-wrap: wrap; row-gap: 6px; }
+  header #state { order: 9; flex-basis: 100%; margin-left: 0; }
+}
+button {
+  font-family: var(--serif); font-size: 0.8rem; padding: 6px 12px;
+  border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--paper); color: var(--ink); cursor: pointer;
+}
+button:hover { border-color: var(--copper); }
+button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button.danger { color: var(--bad); border-color: #e2c9c6; }
+
+main { position: relative; flex: 1; min-height: 0; }
+#canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#canvas.grabbing { cursor: grabbing; }
+
+#world { will-change: transform; }
+.link { fill: none; stroke: #c6bcaa; stroke-width: 1.4; }
+.link.hot { stroke: var(--copper); stroke-width: 2; }
+
+/* The widths are the original ones; what changed is the contrast — a darker stroke and a
+   fill a shade off the page, so a box reads as a surface on a phone screen. */
+.node rect {
+  fill: #fbf8f3; stroke: #9c8f76; stroke-width: 1.2; rx: 9;
+}
+.node.root rect { stroke: var(--ink); stroke-width: 1.6; }
+.node.shared rect { stroke-dasharray: 3 3; }
+.node.sel rect { stroke: var(--copper); stroke-width: 2.2; fill: #fffdfa; }
+.node text {
+  font-size: 13px; fill: var(--ink); pointer-events: none;
+  dominant-baseline: middle;
+}
+.node .count {
+  font-family: var(--mono); font-size: 9px; fill: var(--ink-soft);
+}
+
+aside#panel {
+  position: fixed; inset: auto 0 0 0; z-index: 5;
+  background: rgba(0, 0, 0, 0.18);
+  display: flex; align-items: flex-end; justify-content: center;
+  height: 100%; padding: 0;
+}
+/* display:flex above would otherwise defeat the hidden attribute and leave an
+   invisible sheet swallowing every tap on the map */
+aside#panel[hidden] { display: none; }
+.sheet {
+  transition: transform 0.12s ease-out;
+  width: 100%; max-width: 560px; background: var(--paper);
+  border-top-left-radius: 16px; border-top-right-radius: 16px;
+  border: 1px solid var(--rule); border-bottom: none;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px;
+  /* the note is the reason the panel exists: it scrolls, the panel does not clip it */
+  max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.row { display: flex; align-items: center; gap: 8px; }
+.row input[type="text"] { flex: 1; }
+input[type="text"], textarea {
+  font-family: var(--serif); font-size: 0.92rem; padding: 8px 10px;
+  border: 1px solid var(--rule); border-radius: 8px; background: #fffdfa; color: var(--ink);
+  width: 100%;
+}
+textarea { resize: vertical; }
+#close { padding: 2px 10px; font-size: 1.1rem; line-height: 1; min-width: 44px; min-height: 44px; }
+.grab {
+  width: 56px; height: 22px; margin: -6px auto 4px; flex: none;
+  touch-action: none; cursor: grab; position: relative;
+}
+.grab::after {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 44px; height: 4px; border-radius: 2px; background: var(--rule);
+}
+.links-block { display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em;
+  border: 1px solid var(--rule); border-radius: 999px; padding: 3px 8px;
+  background: #fffdfa;
+}
+.chip button { border: none; background: none; padding: 0 0 0 2px; font-size: 0.8rem; color: var(--ink-soft); }
+.chip button:hover { color: var(--bad); }
+.meta { margin-left: auto; font-family: var(--mono); font-size: 0.62rem; color: var(--ink-soft); }
+
+.node .toggle { cursor: pointer; }
+.node .toggle circle { fill: #fffdfa; stroke: var(--rule); stroke-width: 1.2; }
+.node .toggle text { font-family: var(--mono); font-size: 12px; fill: var(--copper); }
+.node .toggle.closed circle { fill: var(--copper); stroke: var(--copper); }
+.node .toggle.closed text { fill: #fffdfa; }
+
+/* the note, read as prose */
+.notehead { justify-content: space-between; }
+.notehead .label { margin: 0; }
+.preview {
+  border: 1px solid var(--rule); border-radius: 8px; background: #fffdfa;
+  padding: 10px 12px;
+  font-size: 0.9rem; line-height: 1.5;
+}
+.preview h1, .preview h2, .preview h3 { font-size: 1rem; margin: 0.6em 0 0.3em; }
+.preview h1:first-child, .preview h2:first-child, .preview h3:first-child { margin-top: 0; }
+.preview p { margin: 0 0 0.7em; }
+.preview ul, .preview ol { margin: 0 0 0.7em 1.1em; padding: 0; }
+.preview li { margin: 0.15em 0; }
+.preview code { font-family: var(--mono); font-size: 0.82em; background: var(--paper-deep);
+  padding: 1px 4px; border-radius: 4px; }
+.preview pre { background: var(--paper-deep); padding: 8px 10px; border-radius: 6px; overflow-x: auto; }
+.preview pre code { background: none; padding: 0; }
+.preview blockquote { margin: 0 0 0.7em; padding-left: 10px; border-left: 2px solid var(--rule);
+  color: var(--ink-soft); }
+.preview a { color: var(--copper); text-decoration: none; border-bottom: 1px solid rgba(164,81,46,0.35); }
+.preview hr { border: none; border-top: 1px solid var(--rule); margin: 0.8em 0; }
+
+.preview img { max-width: min(100%, 720px); border: 1px solid var(--rule);
+  border-radius: 6px; margin: 0.2em 0 0.6em; display: block; }
+.preview img:not([height]) { height: auto; }

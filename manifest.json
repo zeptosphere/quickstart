@@ -1,0 +1,34 @@
+{
+  "name": "zeptosphere-quickstart",
+  "version": "0.1.0",
+  "description": "A self-contained local entity space: the Morpheus server, the object editor, the mixer and a starter workspace.",
+  "port": 5070,
+  "components": {
+    "morpheus": {
+      "repo": "https://github.com/zeptosphere/morpheus.git",
+      "ref": "d14a11c637ff01d1bc5b40a0eafb2301194708bb",
+      "version": "1.0.0-consolidated"
+    },
+    "mixer": {
+      "repo": "https://github.com/zeptosphere/provisioning.git",
+      "ref": "v0.1.0",
+      "path": "mixer/mixer.js"
+    }
+  },
+  "apps": [
+    "launchpad",
+    "notes",
+    "map"
+  ],
+  "starter_space": {
+    "scripts": [
+      "starter-space/mixer/setup.mix",
+      "starter-space/mixer/behaviour.mix"
+    ],
+    "entities": 5
+  },
+  "requirements": {
+    "python": ">=3.10",
+    "node": ">=18 for the mixer"
+  }
+}

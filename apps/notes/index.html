@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f1ea" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Notes" />
+  <title>Notes</title>
+  <link rel="stylesheet" href="style.css?v=2026-12-06b" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Notes</h1>
+      <span class="label" id="state">…</span>
+    </div>
+    <div class="conn">
+      <button id="help" type="button">help</button>
+      <button id="reload" type="button">reload</button>
+      <button id="settings" type="button" aria-expanded="false" aria-label="connection setup">
+        <span class="ico">⚙</span><span class="lbl">setup</span>
+      </button>
+      <div id="fields" class="sheet" role="dialog" aria-label="connection">
+        <h2>Connection</h2>
+        <p class="hint">This page talks to the server it was served from, and the login
+        cookie at the top of the request is what authorises it. There is nothing to
+        set up — if the notes are missing, the line above the list says what failed.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="search">
+        <input id="filter" type="search" placeholder="filter" aria-label="filter notes" />
+        <button id="new" type="button" class="primary">new</button>
+      </div>
+      <div id="tagfilter" class="tagfilter"></div>
+      <ul id="list"></ul>
+      <p id="empty" class="empty" hidden>No notes yet. Press <b>new</b> and write one.</p>
+    </aside>
+
+    <section id="editor" class="editor" hidden>
+      <button id="back" class="back" type="button" aria-label="back to the list">‹ notes</button>
+      <p class="label" id="editor-label">Note</p>
+      <input id="title" class="title" placeholder="Title" />
+      <div id="tags" class="tags">
+        <input id="taginput" placeholder="add a tag…" aria-label="add a tag" />
+      </div>
+      <textarea id="body" class="body" placeholder="Write the note…"></textarea>
+      <div id="preview" class="body preview" hidden></div>
+      <div class="bar">
+        <button id="mode" type="button">read</button>
+        <button id="image" type="button" title="add a picture">picture</button>
+        <input id="imagefile" type="file" accept="image/*" hidden />
+        <button id="save" class="primary" type="button">save</button>
+        <button id="delete" class="danger" type="button" hidden>delete</button>
+        <span id="meta" class="meta"></span>
+      </div>
+    </section>
+
+    <section id="objectview" class="objectview" hidden>
+      <button id="obj-back" class="back" type="button">‹ back</button>
+      <p class="label" id="obj-label">Object</p>
+      <h1 id="obj-title"></h1>
+      <p class="obj-id" id="obj-id"></p>
+      <p class="obj-meta" id="obj-meta"></p>
+      <div class="obj-body" id="obj-body"></div>
+    </section>
+
+    <section id="placeholder" class="placeholder">
+      <p class="label">Object space</p>
+      <h1>Nothing open</h1>
+      <p class="hint">Select a note, or press <b>new</b>. Each one is stored as an object of type
+        <code>Note</code> in the Morpheus server.</p>
+    </section>
+  </main>
+
+  <div id="popup" class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden>
+    <div class="popup-sheet">
+      <p class="label" id="popup-type">Object</p>
+      <h2 id="popup-title"></h2>
+      <p class="popup-id" id="popup-id"></p>
+      <div class="popup-body" id="popup-body"></div>
+      <div class="row">
+        <button id="popup-close" class="primary" type="button">close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="markdown.js?v=2026-12-06b"></script>
+  <script src="app.js?v=2026-12-06b"></script>
+</body>
+</html>

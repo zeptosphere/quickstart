@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#f6f3ee" />
+<title>Map — topics</title>
+<link rel="stylesheet" href="style.css?v=2026-12-08a" />
+</head>
+<body>
+<header>
+  <h1>Map</h1>
+  <select id="rootpick" aria-label="root topic"></select>
+  <span id="state" class="label"></span>
+  <button id="tidy" type="button" title="re-lay the whole map">tidy</button>
+  <button id="fit" type="button" title="fit to the screen">fit</button>
+  <button id="newroot" type="button" class="primary">new root</button>
+</header>
+
+<main>
+  <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+    <g id="world">
+      <g id="links"></g>
+      <g id="nodes"></g>
+    </g>
+  </svg>
+</main>
+
+<aside id="panel" hidden>
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="row">
+      <input id="title" type="text" placeholder="title" autocomplete="off" />
+      <button id="close" type="button" aria-label="close">×</button>
+    </div>
+    <input id="note" type="text" placeholder="one line about this topic" autocomplete="off" />
+    <div class="row notehead">
+      <span class="label">note</span>
+      <button id="togglebody" type="button">edit</button>
+    </div>
+    <div id="bodyrender" class="preview" hidden></div>
+    <textarea id="body" rows="5" placeholder="the note — kept as a Note object, tagged map, this branch and this topic"></textarea>
+    <div id="notemeta" class="label"></div>
+    <div class="links-block">
+      <div class="label">parents</div>
+      <div id="parents" class="chips"></div>
+      <div class="label">children</div>
+      <div id="children" class="chips"></div>
+    </div>
+    <div class="row">
+      <input id="childname" type="text" placeholder="new topic…" autocomplete="off" />
+      <button id="addchild" type="button">add child</button>
+      <button id="addparent" type="button">add parent</button>
+    </div>
+    <div class="row">
+      <button id="save" type="button" class="primary">save</button>
+      <button id="del" type="button" class="danger">delete</button>
+      <span id="meta" class="meta"></span>
+    </div>
+  </div>
+</aside>
+
+<script src="/notes/markdown.js"></script>
+<script src="app.js?v=2026-12-08a"></script>
+</body>
+</html>

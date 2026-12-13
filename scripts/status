@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# What is running, on which port, and what the store holds.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$HERE"
+
+PORT="${PORT:-$( [ -f .run/port ] && cat .run/port || echo 5070 )}"
+if [ -f .run/pid ] && kill -0 "$(cat .run/pid)" 2>/dev/null; then
+  STATE="running (pid $(cat .run/pid))"
+else
+  STATE="stopped"
+fi
+echo "server     $STATE"
+echo "address    http://127.0.0.1:$PORT"
+if curl -sf "http://127.0.0.1:$PORT/health/ready" >/dev/null 2>&1; then
+  echo "health     ready"
+  COUNT="$(curl -s "http://127.0.0.1:$PORT/objects" | .venv/bin/python -c 'import json,sys;d=json.load(sys.stdin);print(len(d) if isinstance(d,list) else len(d.get("items",[])))' 2>/dev/null || echo "?")"
+  echo "objects    $COUNT"
+else
+  echo "health     not answering"
+fi
+echo "store      $(du -sh data 2>/dev/null | cut -f1) in data/"
