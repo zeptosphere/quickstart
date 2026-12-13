@@ -7,8 +7,14 @@ cd "$HERE"
 [ -x .venv/bin/python ] || { echo "Not installed. Run ./scripts/install first."; exit 1; }
 [ -f config/config.json ] || { echo "No config/config.json. Run ./scripts/install first."; exit 1; }
 
-PORT="$(.venv/bin/python -c 'import json;print(json.load(open("config/config.json")).get("port", 5070))' 2>/dev/null || echo 5070)"
-if [ -f .run/port ]; then PORT="$(cat .run/port)"; fi
+# The port: PORT in the environment wins, then the one already in use, then the config, then 5070.
+if [ -z "${PORT:-}" ]; then
+  if [ -f .run/port ]; then
+    PORT="$(cat .run/port)"
+  else
+    PORT="$(.venv/bin/python -c 'import json;print(json.load(open("config/config.json")).get("port", 5070))' 2>/dev/null || echo 5070)"
+  fi
+fi
 if [ -f .run/pid ] && kill -0 "$(cat .run/pid)" 2>/dev/null; then
   echo "Already running on http://127.0.0.1:$PORT (pid $(cat .run/pid))"; exit 0
 fi
