@@ -348,6 +348,25 @@ function startNew() {
   if (!isNarrow()) ui.title.focus();
 }
 
+// A new note needs an identity, and crypto.randomUUID exists only in a secure context. This Mac reaches
+// the space at http://127.0.0.1:5010, which counts as secure; a phone reaching it at http://192.168.1.34:5010
+// does not, so on the phone the call threw, nothing was sent, and the page said "not saved". getRandomValues
+// is available in both contexts, so the identity is built from that here, with a last resort below it.
+function newId() {
+  const hex = [];
+  if (window.crypto && crypto.randomUUID) {
+    return `urn:uuid:${crypto.randomUUID()}`;
+  }
+  const bytes = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;   // version 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;   // variant
+  for (const b of bytes) hex.push(b.toString(16).padStart(2, "0"));
+  const h = hex.join("");
+  return `urn:uuid:${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 async function save() {
   const title = ui.title.value.trim();
   const body = ui.body.value;
@@ -363,7 +382,7 @@ async function save() {
       current = { ...payload, ...saved };
       ui.meta.textContent = `v${current.version} · saved ${new Date().toLocaleTimeString()}`;
     } else {
-      const id = `urn:uuid:${crypto.randomUUID()}`;
+      const id = newId();
       const slug = `notes/${id.slice(-12).replace(/-/g, "").slice(0, 8)}`;
       const payload = {
         "@context": "https://sodea.org/context/dev",
