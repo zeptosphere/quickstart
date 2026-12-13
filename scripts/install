@@ -51,7 +51,18 @@ command -v node >/dev/null && ok "node: $(node -v)" || bad "node not found — t
 
 # ---------------------------------------------------------------- the server
 if [ -d vendor/morpheus/.git ]; then
-  ok "server already present"
+  # Present is not the same as correct: the tree must be at the pinned commit, or a re-install
+  # silently keeps the version it fetched last time.
+  have="$(git -C vendor/morpheus rev-parse HEAD 2>/dev/null || echo "")"
+  if [ "$have" = "$MORPHEUS_REF" ]; then
+    ok "server already at ${have:0:7}"
+  else
+    say "Updating the server: ${have:0:7} → ${MORPHEUS_REF:0:7}"
+    rm -rf vendor/morpheus
+    git ${GIT_AUTH[@]+"${GIT_AUTH[@]}"} clone -q "$MORPHEUS_REPO" vendor/morpheus || { bad "could not clone the server"; exit 1; }
+    git -C vendor/morpheus checkout -q "$MORPHEUS_REF" || { bad "could not check out $MORPHEUS_REF"; exit 1; }
+    ok "server at $(git -C vendor/morpheus rev-parse --short HEAD)"
+  fi
 else
   say "Fetching the server"
   mkdir -p vendor
@@ -84,7 +95,33 @@ ok "dependencies installed"
 
 # ---------------------------------------------------------------- configuration
 if [ -f config/config.json ]; then
-  ok "config/config.json already there"
+  # An existing config is the owner's, so it is not rewritten — but a key this release needs
+  # and the old one lacks is added, and the change is reported.
+  changed="$("$PY" - <<'PYEOF'
+import json
+p = "config/config.json"
+c = json.load(open(p))
+missing = {}
+if "shell_private" not in c:
+    c["shell_private"] = True
+    missing["shell_private"] = True
+mounts = c.setdefault("mounts", {})
+import os
+for name in ("launchpad", "notes", "map"):
+    if name not in mounts:
+        mounts[name] = os.path.join(os.getcwd(), "apps", name)
+        missing["mounts." + name] = True
+if missing:
+    json.dump(c, open(p, "w"), indent=2)
+    open(p, "a").write("\n")
+print(", ".join(missing))
+PYEOF
+)"
+  if [ -n "$changed" ]; then
+    ok "config/config.json: added $changed"
+  else
+    ok "config/config.json already there"
+  fi
 else
   mkdir -p config
   "$PY" - <<'EOF'
