@@ -52,7 +52,7 @@
       const health = await fetch('/health/ready');
       say('state', health.ok ? 'running' : 'not ready');
       const all = await fetch('/objects').then((r) => r.json());
-      const items = Array.isArray(all) ? all : (all.items || []);
+      const items = Array.isArray(all) ? all : (all['@graph'] || all.items || []);
       say('count', items.length);
       const beat = items.find((o) => (o['@id'] || '').endsWith(':heartbeat'));
       if (beat) {
