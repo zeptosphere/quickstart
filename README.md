@@ -31,8 +31,30 @@ cd quickstart
 `config/config.json` and prepares the directories. It is safe to run again: it repairs what is missing and never
 touches the entity store.
 
-The repositories are private at the moment, so `git clone` will ask for credentials that have access to the
-`zeptosphere` organisation. Once they are published this step needs nothing.
+### While the repositories are private
+
+`install` clones two more repositories, so a private preview needs a credential. Any one of these works:
+
+```bash
+# 1. a token with read access to the organisation, used for all three clones
+export GITHUB_TOKEN=...            # the same token that clones this repository
+./scripts/install
+
+# 2. GitHub's own client, once
+gh auth login && gh repo clone zeptosphere/quickstart
+
+# 3. SSH, if a key is registered on the account
+git clone git@github.com:zeptosphere/quickstart.git
+```
+
+If `git` answers *"Invalid username or token"*, it is offering a stale credential from the keychain — usually a
+revoked token. Clear it and authenticate again:
+
+```bash
+printf 'protocol=https\nhost=github.com\n\n' | git credential-osxkeychain erase
+```
+
+Once the repositories are public, none of this is needed.
 
 ## Start
 

@@ -17,6 +17,13 @@ MIXER_REF="${MIXER_REF:-v0.1.0}"
 PY="${PYTHON:-python3}"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
+
+# A private preview needs a credential. If GITHUB_TOKEN is set, it is used for the clones
+# through a header rather than a URL, so it never lands in .git/config or in a log line.
+GIT_AUTH=()
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  GIT_AUTH=(-c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')")
+fi
 ok()  { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 bad() { printf '  \033[31m✗\033[0m %s\n' "$*"; }
 
@@ -39,7 +46,7 @@ else
   say "Fetching the server"
   mkdir -p vendor
   rm -rf vendor/morpheus
-  git clone -q "$MORPHEUS_REPO" vendor/morpheus
+  git "${GIT_AUTH[@]}" clone -q "$MORPHEUS_REPO" vendor/morpheus
   git -C vendor/morpheus checkout -q "$MORPHEUS_REF"
   ok "server at $(git -C vendor/morpheus rev-parse --short HEAD)"
 fi
@@ -49,7 +56,7 @@ if [ -d vendor/provisioning/.git ]; then
   ok "mixer already present"
 else
   say "Fetching the mixer"
-  git clone -q --depth 1 --branch "$MIXER_REF" "$MIXER_REPO" vendor/provisioning
+  git "${GIT_AUTH[@]}" clone -q --depth 1 --branch "$MIXER_REF" "$MIXER_REPO" vendor/provisioning
   ok "mixer at $(git -C vendor/provisioning describe --tags --always)"
 fi
 
