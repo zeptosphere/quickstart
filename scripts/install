@@ -46,7 +46,7 @@ else
   say "Fetching the server"
   mkdir -p vendor
   rm -rf vendor/morpheus
-  git "${GIT_AUTH[@]}" clone -q "$MORPHEUS_REPO" vendor/morpheus
+  git ${GIT_AUTH[@]+"${GIT_AUTH[@]}"} clone -q "$MORPHEUS_REPO" vendor/morpheus
   git -C vendor/morpheus checkout -q "$MORPHEUS_REF"
   ok "server at $(git -C vendor/morpheus rev-parse --short HEAD)"
 fi
@@ -56,7 +56,7 @@ if [ -d vendor/provisioning/.git ]; then
   ok "mixer already present"
 else
   say "Fetching the mixer"
-  git "${GIT_AUTH[@]}" clone -q --depth 1 --branch "$MIXER_REF" "$MIXER_REPO" vendor/provisioning
+  git ${GIT_AUTH[@]+"${GIT_AUTH[@]}"} clone -q --depth 1 --branch "$MIXER_REF" "$MIXER_REPO" vendor/provisioning
   ok "mixer at $(git -C vendor/provisioning describe --tags --always)"
 fi
 
