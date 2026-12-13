@@ -115,7 +115,8 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/objects/urn:dev:qui
 head_ "11. No personal information, credentials or machine-specific paths"
 # Scan what would actually be published — the tracked files, not the generated ones.
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  hits=$(git ls-files -z | xargs -0 grep -Il -E "/Users/[a-z]|sk-[A-Za-z0-9]{10,}|BEGIN (RSA|OPENSSH) PRIVATE KEY|harbour-meadow|mulder@skystrategy" 2>/dev/null | head -5)
+  hits=$(git ls-files -z | grep -zv '^tests/acceptance.sh$' | xargs -0 grep -Il \
+            -E "/Users/[a-z]|sk-[A-Za-z0-9]{10,}|BEGIN (RSA|OPENSSH) PRIVATE KEY|harbour-meadow|mulder@skystrategy" 2>/dev/null | head -5)
 else
   hits=$(grep -rIl --exclude-dir=vendor --exclude-dir=.venv --exclude-dir=data --exclude-dir=.git --exclude=config.json \
          -E "/Users/[a-z]|sk-[A-Za-z0-9]{10,}|BEGIN (RSA|OPENSSH) PRIVATE KEY|harbour-meadow|mulder@skystrategy" . 2>/dev/null | grep -v tests/acceptance.sh | head -5)
