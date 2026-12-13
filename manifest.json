@@ -6,7 +6,7 @@
   "components": {
     "morpheus": {
       "repo": "https://github.com/zeptosphere/morpheus.git",
-      "ref": "d14a11c637ff01d1bc5b40a0eafb2301194708bb",
+      "ref": "09dd7394ed475a443322875315f8b77590086a79",
       "version": "1.0.0-consolidated"
     },
     "mixer": {

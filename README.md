@@ -131,6 +131,7 @@ five.
 | `dev_api_key` | the development key; `dev-key-123`, the server's documented default |
 | `auth_mode` | `dev`: reads are open, writes need the key |
 | `mounts` | the applications served at `/notes/`, `/map/`, `/launchpad/` |
+| `shell_private` | `true` here: the editor and the shell read the operator view, including `_private` — hooks, schedules, ownership. It declares the space single-user; leave it `false` on anything shared. |
 | `port` | change it here and in `.run/port`, or set `PORT` when you start |
 
 The server binds to **127.0.0.1** only. Do not expose it: the development key is public knowledge, and the server is

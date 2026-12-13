@@ -11,9 +11,19 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 
 MORPHEUS_REPO="${MORPHEUS_REPO:-https://github.com/zeptosphere/morpheus.git}"
-MORPHEUS_REF="${MORPHEUS_REF:-d14a11c637ff01d1bc5b40a0eafb2301194708bb}"
 MIXER_REPO="${MIXER_REPO:-https://github.com/zeptosphere/provisioning.git}"
-MIXER_REF="${MIXER_REF:-v0.1.0}"
+
+# One source of truth for the pins: manifest.json. It has to be read with python, which the
+# prerequisite check has already established is present — and this is what makes the version
+# in the manifest the version that is installed rather than a second constant that drifts.
+MANIFEST_REF="$("${PYTHON:-python3}" - <<'PYEOF'
+import json
+m = json.load(open("manifest.json"))
+print(m["components"]["morpheus"]["ref"] + " " + m["components"]["mixer"]["ref"])
+PYEOF
+)"
+MORPHEUS_REF="${MORPHEUS_REF:-$(echo "$MANIFEST_REF" | cut -d' ' -f1)}"
+MIXER_REF="${MIXER_REF:-$(echo "$MANIFEST_REF" | cut -d' ' -f2)}"
 PY="${PYTHON:-python3}"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
@@ -92,7 +102,7 @@ cfg = {
     "debug": False,
     "public_prefixes": ["urn:dev:quickstart"],
     "session_days": 30,
-    "shell_private": False,
+    "shell_private": True,   # single-user: the editor and the shell may read _private
     "mounts": {
         "launchpad": os.path.join(here, "apps", "launchpad"),
         "notes": os.path.join(here, "apps", "notes"),
