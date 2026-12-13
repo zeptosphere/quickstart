@@ -2,7 +2,7 @@
 
 A working entity space on your own machine, in about ten minutes.
 
-You get a server, an object editor, a mixer and a small workspace of entities that two applications share. Everything
+You get a server, an object editor, a Proteus and a small workspace of entities that two applications share. Everything
 runs locally. Nothing needs an account, a key or a network service.
 
 The point of it is not the applications. It is that the notes you will edit are **entities** — they have their own
@@ -14,7 +14,7 @@ anyone asking it to.
 ## What you need
 
 - **Python 3.10 or newer** (the server)
-- **Node 18 or newer** (the mixer, which provisions the starter space)
+- **Node 18 or newer** (Proteus, which provisions the starter space)
 - **git**
 
 Linux and macOS are what has been tested. Windows works through WSL2 and has not been tested natively.
@@ -27,7 +27,7 @@ cd quickstart
 ./scripts/install
 ```
 
-`install` fetches the server at a pinned commit and the mixer at a pinned tag, creates a Python environment, writes
+`install` fetches the server at a pinned commit and Proteus at a pinned tag, creates a Python environment, writes
 `config/config.json` and prepares the directories. It is safe to run again: it repairs what is missing and never
 touches the entity store.
 
@@ -70,7 +70,7 @@ Then open **http://127.0.0.1:5070/launchpad/**
 | `/launchpad/` | the entrance: links to everything, plus the live state |
 | `/notes/` | the entities as notes you can edit |
 | `/map/?type=Note` | the same entities as a graph |
-| `/fountain/` | the object editor: fields, behaviour, history |
+| `/iris/` | the object editor: fields, behaviour, history |
 | `/shell/` | the space as directories and fields |
 | `/objects` | the API, as JSON |
 
@@ -105,7 +105,7 @@ Five entities, and one graph:
 | `experiment` | a child note about the heartbeat |
 | `heartbeat` | an entity with a schedule: it ticks every five seconds, and its count survives a restart |
 
-Editing any field that a person would edit is preserved when you provision again: the mixer merges, and `$keep` means
+Editing any field that a person would edit is preserved when you provision again: Proteus merges, and `$keep` means
 it writes a field only when it is absent. `./scripts/reset` is the only thing that deletes, and it deletes only these
 five.
 
@@ -164,5 +164,5 @@ To add an application, put it in `apps/` and add a line to `mounts`. It needs no
 
 ## Versions
 
-Pinned in `manifest.json`: Morpheus at a commit, the mixer at `v0.1.0`. `tests/acceptance.sh` fails if the vendor
+Pinned in `manifest.json`: Morpheus at a commit, Proteus at `v0.1.0`. `tests/acceptance.sh` fails if the vendor
 tree and the manifest disagree.

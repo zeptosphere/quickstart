@@ -8,11 +8,11 @@ cd "$HERE"
 PORT="${PORT:-$( [ -f .run/port ] && cat .run/port || echo 5070 )}"
 KEY="$(.venv/bin/python -c 'import json;print(json.load(open("config/config.json")).get("dev_api_key",""))' 2>/dev/null || true)"
 
-command -v node >/dev/null || { echo "node is needed to run the mixer."; exit 1; }
-[ -f vendor/provisioning/mixer/mixer.js ] || { echo "Mixer missing. Run ./scripts/install."; exit 1; }
+command -v node >/dev/null || { echo "node is needed to run the proteus."; exit 1; }
+[ -f vendor/proteus/proteus.js ] || { echo "Proteus missing. Run ./scripts/install."; exit 1; }
 
-for script in starter-space/mixer/*.mix; do
+for script in starter-space/proteus/*.proteus; do
   [ -e "$script" ] || continue
   echo "— $(basename "$script")"
-  node vendor/provisioning/mixer/mixer.js "$script" "http://127.0.0.1:$PORT" --key="$KEY"
+  node vendor/proteus/proteus.js "$script" "http://127.0.0.1:$PORT" --key="$KEY"
 done

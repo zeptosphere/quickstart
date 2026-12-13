@@ -1,6 +1,6 @@
 // The Quickstart starter space — a small workspace, four notes, one graph.
 //
-//   node vendor/provisioning/mixer/mixer.js starter-space/mixer/setup.mix http://127.0.0.1:5070 --key=dev-key-123
+//   node vendor/provisioning/proteus/proteus.js starter-space/proteus/setup.proteus http://127.0.0.1:5070 --key=dev-key-123
 //
 // `ensure` merges; `$keep` writes a field only when it is absent. Together they mean this
 // script can be run on a living space: nothing a person has edited is overwritten.

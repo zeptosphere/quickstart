@@ -4,7 +4,7 @@
 // with or without a browser open, and the count survives a restart because it is
 // state of the entity, not of any process.
 //
-//   node vendor/provisioning/mixer/mixer.js starter-space/mixer/behaviour.mix http://127.0.0.1:5070 --key=dev-key-123
+//   node vendor/provisioning/proteus/proteus.js starter-space/proteus/behaviour.proteus http://127.0.0.1:5070 --key=dev-key-123
 
 namespace urn:dev:quickstart
 

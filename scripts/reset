@@ -6,7 +6,7 @@
 #
 # This is the only operation that deletes an entity, and it deletes only the five the
 # starter space declares (starter-space/entities.txt). Anything you created yourself
-# is left alone. The mixer has no delete instruction: removal is done through the API.
+# is left alone. The proteus has no delete instruction: removal is done through the API.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
@@ -27,9 +27,9 @@ if [ "${1:-}" != "--keep" ]; then
 fi
 
 echo "Provisioning"
-for script in starter-space/mixer/setup.mix starter-space/mixer/behaviour.mix; do
+for script in starter-space/proteus/setup.proteus starter-space/proteus/behaviour.proteus; do
   echo "— $(basename "$script")"
-  node vendor/provisioning/mixer/mixer.js "$script" "$BASE" --key="$KEY"
+  node vendor/proteus/proteus.js "$script" "$BASE" --key="$KEY"
 done
 
 echo "Reset complete. The starter entities hold their initial state."

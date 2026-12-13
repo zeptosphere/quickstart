@@ -57,16 +57,16 @@ curl "http://127.0.0.1:5070/objects/urn:dev:quickstart:heartbeat?full=1" -H 'X-A
 ```
 
 Look for `_private.schedule` and the `onTick` hook. If either is absent, provision again:
-`node vendor/provisioning/mixer/mixer.js starter-space/mixer/behaviour.mix http://127.0.0.1:5070 --key=dev-key-123`.
+`node vendor/provisioning/proteus/proteus.js starter-space/proteus/behaviour.proteus http://127.0.0.1:5070 --key=dev-key-123`.
 
-A schedule of `5s` is intentional; if you want it faster, change the interval in `behaviour.mix` and provision again.
+A schedule of `5s` is intentional; if you want it faster, change the interval in `behaviour.proteus` and provision again.
 
-## Provisioning says "managed by somebody-else.mix"
+## Provisioning says "managed by somebody-else.proteus"
 
 The object was first written by another script. Either use the script that owns it, or take ownership explicitly:
 
 ```bash
-node vendor/provisioning/mixer/mixer.js starter-space/mixer/setup.mix http://127.0.0.1:5070 --key=dev-key-123 --take-ownership
+node vendor/provisioning/proteus/proteus.js starter-space/proteus/setup.proteus http://127.0.0.1:5070 --key=dev-key-123 --take-ownership
 ```
 
 ## I have broken something and want the starting point back

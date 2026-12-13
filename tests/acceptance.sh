@@ -24,8 +24,8 @@ head_() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 json() { $PY -c "import json,sys;d=json.load(sys.stdin);print($1)" 2>/dev/null; }
 
 head_ "1. The installation is complete and coherent"
-if [ -d vendor/morpheus ] && [ -x .venv/bin/python ] && [ -f config/config.json ] && [ -d vendor/provisioning ]; then
-  ok "server, environment, config and mixer all present"
+if [ -d vendor/morpheus ] && [ -x .venv/bin/python ] && [ -f config/config.json ] && [ -d vendor/proteus ]; then
+  ok "server, environment, config and proteus all present"
 else
   no "something is missing — run ./scripts/install"
 fi
@@ -44,8 +44,8 @@ if grep -qiE "googleapis|api\.openai|deepseek|auth0\.com" config/config.json 2>/
 else ok "no third-party endpoint in the config"; fi
 
 head_ "3. The object editor is served"
-code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fountain/")
-[ "$code" = "200" ] && ok "object editor at /fountain/ ($code)" || no "object editor at /fountain/ ($code)"
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/iris/")
+[ "$code" = "200" ] && ok "object editor at /iris/ ($code)" || no "object editor at /iris/ ($code)"
 
 head_ "4. The sample applications are served"
 for app in notes/ "map/?type=Note" launchpad/; do

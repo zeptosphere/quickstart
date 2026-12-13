@@ -1,17 +1,49 @@
 #!/usr/bin/env bash
 # Stop the entity server. The entity store is untouched.
+#
+# The pid file is a convenience, not the truth: a copy of the directory, an interrupted start or a
+# server started by hand all leave a pid file that names nothing, and the server keeps the port. So
+# when the pid file is missing or stale, the process listening on the port is looked for and stopped —
+# but only if it is a Morpheus server started from this directory, which is checked before killing.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 
-if [ ! -f .run/pid ]; then echo "Not running."; exit 0; fi
-PID="$(cat .run/pid)"
-if kill -0 "$PID" 2>/dev/null; then
-  kill "$PID"
-  for _ in $(seq 1 40); do kill -0 "$PID" 2>/dev/null || break; sleep 0.25; done
-  kill -0 "$PID" 2>/dev/null && { kill -9 "$PID" 2>/dev/null || true; }
-  echo "Stopped."
-else
-  echo "Not running (stale pid)."
+PORT="${PORT:-$( [ -f .run/port ] && cat .run/port || echo 5070 )}"
+
+listener() {                       # the pid of the process listening on $PORT, if any
+  lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1
+}
+
+ours() {                           # is this pid a server running from this directory?
+  [ -n "${1:-}" ] || return 1
+  local cwd
+  cwd="$(lsof -p "$1" 2>/dev/null | awk '$4 == "cwd" { for (i = 9; i <= NF; i++) printf "%s ", $i }')"
+  [ -n "$cwd" ] && [ "${cwd% }" = "$(pwd -P)" ]
+}
+
+PID=""
+if [ -f .run/pid ]; then
+  PID="$(cat .run/pid)"
+  kill -0 "$PID" 2>/dev/null || PID=""      # stale
 fi
+[ -n "$PID" ] || PID="$(listener || true)"
+
+if [ -z "$PID" ]; then
+  echo "Not running."
+  rm -f .run/pid
+  exit 0
+fi
+
+if [ -f .run/pid ] && [ "$PID" = "$(cat .run/pid)" ] && ! ours "$PID"; then
+  :                                        # started by this script, so it is ours even if lsof is silent
+elif ! ours "$PID"; then
+  echo "Port $PORT is held by pid $PID, which is not a server from this directory. Not stopping it." >&2
+  exit 1
+fi
+
+kill "$PID" 2>/dev/null || true
+for _ in $(seq 1 40); do kill -0 "$PID" 2>/dev/null || break; sleep 0.25; done
+kill -0 "$PID" 2>/dev/null && kill -9 "$PID" 2>/dev/null || true
 rm -f .run/pid
+echo "Stopped."
