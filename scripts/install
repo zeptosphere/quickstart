@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the Quickstart environment: the server, its dependencies, Proteus and the app configuration.
+# Install the Quickstart environment: the server, its dependencies and the app configuration.
 #
 # Idempotent: run it again and it repairs what is missing without touching the entity store.
 #
@@ -11,19 +11,17 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 
 MORPHEUS_REPO="${MORPHEUS_REPO:-https://github.com/zeptosphere/morpheus.git}"
-PROTEUS_REPO="${PROTEUS_REPO:-https://github.com/zeptosphere/proteus.git}"
 
-# One source of truth for the pins: manifest.json. It has to be read with python, which the
+# One source of truth for the pin: manifest.json. It has to be read with python, which the
 # prerequisite check has already established is present — and this is what makes the version
 # in the manifest the version that is installed rather than a second constant that drifts.
 MANIFEST_REF="$("${PYTHON:-python3}" - <<'PYEOF'
 import json
 m = json.load(open("manifest.json"))
-print(m["components"]["morpheus"]["ref"] + " " + m["components"]["proteus"]["ref"])
+print(m["components"]["morpheus"]["ref"])
 PYEOF
 )"
-MORPHEUS_REF="${MORPHEUS_REF:-$(echo "$MANIFEST_REF" | cut -d' ' -f1)}"
-PROTEUS_REF="${PROTEUS_REF:-$(echo "$MANIFEST_REF" | cut -d' ' -f2)}"
+MORPHEUS_REF="${MORPHEUS_REF:-$MANIFEST_REF}"
 PY="${PYTHON:-python3}"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
@@ -47,8 +45,6 @@ raise SystemExit(0 if sys.version_info >= (3, 10) else 1)
 EOF
 ok "python: $("$PY" -V 2>&1)"
 
-command -v node >/dev/null && ok "node: $(node -v)" || bad "node not found — Proteus needs it to provision the starter space"
-
 # ---------------------------------------------------------------- the server
 if [ -d vendor/morpheus/.git ]; then
   # Present is not the same as correct: the tree must be at the pinned commit, or a re-install
@@ -70,15 +66,6 @@ else
   git ${GIT_AUTH[@]+"${GIT_AUTH[@]}"} clone -q "$MORPHEUS_REPO" vendor/morpheus
   git -C vendor/morpheus checkout -q "$MORPHEUS_REF"
   ok "server at $(git -C vendor/morpheus rev-parse --short HEAD)"
-fi
-
-# ---------------------------------------------------------------- Proteus
-if [ -d vendor/proteus/.git ]; then
-  ok "Proteus already present"
-else
-  say "Fetching Proteus"
-  git ${GIT_AUTH[@]+"${GIT_AUTH[@]}"} clone -q --depth 1 --branch "$PROTEUS_REF" "$PROTEUS_REPO" vendor/proteus
-  ok "Proteus at $(git -C vendor/proteus describe --tags --always)"
 fi
 
 # ---------------------------------------------------------------- python environment

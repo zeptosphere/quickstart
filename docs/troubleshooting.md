@@ -56,18 +56,10 @@ Either the entity or its schedule is missing. Both are visible:
 curl "http://127.0.0.1:5070/objects/urn:dev:quickstart:heartbeat?full=1" -H 'X-API-Key: dev-key-123'
 ```
 
-Look for `_private.schedule` and the `onTick` hook. If either is absent, provision again:
-`node vendor/provisioning/proteus/proteus.js starter-space/proteus/behaviour.proteus http://127.0.0.1:5070 --key=dev-key-123`.
+Look for `_private.schedule` and the `onTick` hook. If either is absent, provision again: `./scripts/provision`.
 
-A schedule of `5s` is intentional; if you want it faster, change the interval in `behaviour.proteus` and provision again.
-
-## Provisioning says "managed by somebody-else.proteus"
-
-The object was first written by another script. Either use the script that owns it, or take ownership explicitly:
-
-```bash
-node vendor/provisioning/proteus/proteus.js starter-space/proteus/setup.proteus http://127.0.0.1:5070 --key=dev-key-123 --take-ownership
-```
+A schedule of `5s` is intentional; if you want it faster, change the interval in `starter-space/provision.py` and
+provision again.
 
 ## I have broken something and want the starting point back
 

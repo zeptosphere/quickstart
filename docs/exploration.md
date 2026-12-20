@@ -57,8 +57,8 @@ yesterday" is a question the space can answer.
 
 Edit a note in the application. Then run `./scripts/provision` again and reload.
 
-Your edit is still there. Proteus merges what the script declares and writes a field only when it is absent
-(`$keep`), so redeployment is safe on a living space.
+Your edit is still there. Provisioning fills in only fields that are missing and refreshes hooks and the schedule; it
+does not overwrite existing fields, so redeployment is safe on a living space.
 
 Now run `./scripts/reset`. The five starter entities go back to their initial state and everything you created
 yourself stays.
@@ -70,6 +70,8 @@ yourself stays.
 ## Somewhere to go next
 
 - Add a sixth entity with `curl -X PUT`, and give it a `to_text` hook so the object editor renders it.
-- Write your own `.proteus` script and run it with Proteus: `node vendor/provisioning/proteus/proteus.js your.proteus http://127.0.0.1:5070 --key=dev-key-123`
+- Write your own provisioning script in Python against the HTTP API — `starter-space/provision.py` is a short
+  example of the same pattern.
 - Point a second application at the same space — a page that reads `/objects?type=Note` is enough.
-- Change the heartbeat's interval in `starter-space/proteus/behaviour.proteus`, provision again, and watch it speed up.
+- Change the heartbeat's interval in the `schedule` in `starter-space/provision.py`, provision again, and watch it
+  speed up.

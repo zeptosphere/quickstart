@@ -24,8 +24,8 @@ head_() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 json() { $PY -c "import json,sys;d=json.load(sys.stdin);print($1)" 2>/dev/null; }
 
 head_ "1. The installation is complete and coherent"
-if [ -d vendor/morpheus ] && [ -x .venv/bin/python ] && [ -f config/config.json ] && [ -d vendor/proteus ]; then
-  ok "server, environment, config and proteus all present"
+if [ -d vendor/morpheus ] && [ -x .venv/bin/python ] && [ -f config/config.json ] && [ -f starter-space/provision.py ]; then
+  ok "server, environment, config and provisioner all present"
 else
   no "something is missing — run ./scripts/install"
 fi
@@ -123,10 +123,16 @@ else
 fi
 [ -z "$hits" ] && ok "no personal paths, keys or addresses in the tracked files" || no "found in: $hits"
 
-head_ "12. Component versions are pinned, and documentation is present"
+head_ "12. Component versions are pinned, no Proteus, and documentation is present"
 ref=$(cat manifest.json 2>/dev/null | $PY -c "import json,sys;print(json.load(sys.stdin)['components']['morpheus']['ref'])")
 head=$(git -C vendor/morpheus rev-parse HEAD 2>/dev/null)
 [ -n "$ref" ] && [ "$ref" = "$head" ] && ok "morpheus pinned to ${head:0:7}" || no "manifest ref '$ref' does not match vendor ${head:0:7}"
+if $PY - <<'EOF'
+import json
+m = json.load(open("manifest.json"))
+raise SystemExit(0 if "proteus" not in m.get("components", {}) else 1)
+EOF
+then ok "no Proteus component or dependency"; else no "manifest still requires Proteus"; fi
 for f in README.md docs/exploration.md docs/troubleshooting.md; do
   [ -f "$f" ] && ok "$f" || no "$f missing"
 done

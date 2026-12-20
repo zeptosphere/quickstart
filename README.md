@@ -2,7 +2,7 @@
 
 A working entity space on your own machine, in about ten minutes.
 
-You get a server, an object editor, a Proteus and a small workspace of entities that two applications share. Everything
+You get a server, an object editor and a small workspace of entities that two applications share. Everything
 runs locally. Nothing needs an account, a key or a network service.
 
 The point of it is not the applications. It is that the notes you will edit are **entities** — they have their own
@@ -13,8 +13,7 @@ anyone asking it to.
 
 ## What you need
 
-- **Python 3.10 or newer** (the server)
-- **Node 18 or newer** (Proteus, which provisions the starter space)
+- **Python 3.10 or newer** (the server and the small provisioning script)
 - **git**
 
 Linux and macOS are what has been tested. Windows works through WSL2 and has not been tested natively.
@@ -27,16 +26,15 @@ cd quickstart
 ./scripts/install
 ```
 
-`install` fetches the server at a pinned commit and Proteus at a pinned tag, creates a Python environment, writes
-`config/config.json` and prepares the directories. It is safe to run again: it repairs what is missing and never
-touches the entity store.
+`install` fetches the server at a pinned commit, creates a Python environment, writes `config/config.json` and
+prepares the directories. It is safe to run again: it repairs what is missing and never touches the entity store.
 
 ### While the repositories are private
 
-`install` clones two more repositories, so a private preview needs a credential. Any one of these works:
+`install` clones one other repository, so a private preview needs a credential. Any one of these works:
 
 ```bash
-# 1. a token with read access to the organisation, used for all three clones
+# 1. a token with read access to the organisation, used for both clones
 export GITHUB_TOKEN=...            # the same token that clones this repository
 ./scripts/install
 
@@ -105,9 +103,9 @@ Five entities, and one graph:
 | `experiment` | a child note about the heartbeat |
 | `heartbeat` | an entity with a schedule: it ticks every five seconds, and its count survives a restart |
 
-Editing any field that a person would edit is preserved when you provision again: Proteus merges, and `$keep` means
-it writes a field only when it is absent. `./scripts/reset` is the only thing that deletes, and it deletes only these
-five.
+Editing any field that a person would edit is preserved when you provision again: provisioning fills in fields that
+are missing and leaves existing fields alone, while hooks and the heartbeat's schedule are refreshed from
+`starter-space/provision.py`. `./scripts/reset` is the only thing that deletes, and it deletes only these five.
 
 ## Commands
 
@@ -117,7 +115,7 @@ five.
 | `./scripts/start` | start the server in the background (port 5070) |
 | `./scripts/stop` | stop it; the entities stay |
 | `./scripts/status` | whether it runs, on which port, how many entities, store size |
-| `./scripts/provision` | create or update the starter entities |
+| `./scripts/provision` | create or update the starter entities (standard-library Python; no Node.js) |
 | `./scripts/reset` | delete the starter entities and provision them again (`--keep` to skip the delete) |
 | `./tests/acceptance.sh` | the twelve checks a release has to pass |
 
@@ -164,5 +162,6 @@ To add an application, put it in `apps/` and add a line to `mounts`. It needs no
 
 ## Versions
 
-Pinned in `manifest.json`: Morpheus at a commit, Proteus at `v0.1.0`. `tests/acceptance.sh` fails if the vendor
-tree and the manifest disagree.
+Pinned in `manifest.json`: Morpheus at a commit. `tests/acceptance.sh` fails if the vendor tree and the manifest
+disagree. The starter space is provisioned by `starter-space/provision.py`, which uses Python's standard library and
+the Morpheus HTTP API; no separate provisioning tool or Node.js is needed.

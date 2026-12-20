@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
-# Provision the starter entity space. Safe to run repeatedly: it merges, and never
-# replaces an entity that has accumulated information.
+# Provision the starter entity space. Safe to run repeatedly: missing fields are
+# added, existing fields are left alone, and hooks/schedule are refreshed.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 
 PORT="${PORT:-$( [ -f .run/port ] && cat .run/port || echo 5070 )}"
 KEY="$(.venv/bin/python -c 'import json;print(json.load(open("config/config.json")).get("dev_api_key",""))' 2>/dev/null || true)"
+BASE="http://127.0.0.1:$PORT"
 
-command -v node >/dev/null || { echo "node is needed to run the proteus."; exit 1; }
-[ -f vendor/proteus/proteus.js ] || { echo "Proteus missing. Run ./scripts/install."; exit 1; }
+[ -x .venv/bin/python ] || { echo "Not installed. Run ./scripts/install first."; exit 1; }
+[ -f starter-space/provision.py ] || { echo "starter-space/provision.py is missing."; exit 1; }
+curl -sf "$BASE/health/ready" >/dev/null || { echo "The server is not running. Start it with ./scripts/start"; exit 1; }
 
-for script in starter-space/proteus/*.proteus; do
-  [ -e "$script" ] || continue
-  echo "— $(basename "$script")"
-  node vendor/proteus/proteus.js "$script" "http://127.0.0.1:$PORT" --key="$KEY"
-done
+MORPHEUS_API_KEY="$KEY" .venv/bin/python starter-space/provision.py --base "$BASE"
