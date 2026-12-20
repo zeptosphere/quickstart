@@ -29,31 +29,6 @@ cd quickstart
 `install` fetches the server at a pinned commit, creates a Python environment, writes `config/config.json` and
 prepares the directories. It is safe to run again: it repairs what is missing and never touches the entity store.
 
-### While the repositories are private
-
-`install` clones one other repository, so a private preview needs a credential. Any one of these works:
-
-```bash
-# 1. a token with read access to the organisation, used for both clones
-export GITHUB_TOKEN=...            # the same token that clones this repository
-./scripts/install
-
-# 2. GitHub's own client, once
-gh auth login && gh repo clone zeptosphere/quickstart
-
-# 3. SSH, if a key is registered on the account
-git clone git@github.com:zeptosphere/quickstart.git
-```
-
-If `git` answers *"Invalid username or token"*, it is offering a stale credential from the keychain — usually a
-revoked token. Clear it and authenticate again:
-
-```bash
-printf 'protocol=https\nhost=github.com\n\n' | git credential-osxkeychain erase
-```
-
-Once the repositories are public, none of this is needed.
-
 ## Start
 
 ```bash
@@ -151,8 +126,7 @@ To add an application, put it in `apps/` and add a line to `mounts`. It needs no
 - **No container image.** Docker Compose was evaluated and left out of this release: there was no Docker environment
   in which to verify it, and an unverified `compose.yaml` is worse than none. The native route above is the supported
   one. A container is worth adding when it can be tested.
-- **No licence yet.** The repositories are private until that decision is recorded, so this distribution cannot be
-  redistributed.
+- **No licence yet.** This repository does not carry a licence file yet, so redistribution terms are not granted.
 
 ## Documentation
 
