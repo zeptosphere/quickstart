@@ -1,12 +1,12 @@
 {
   "name": "zeptosphere-quickstart",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "A self-contained local entity space: the Morpheus server, the object editor and a starter workspace.",
   "port": 5070,
   "components": {
     "morpheus": {
       "repo": "https://github.com/zeptosphere/morpheus.git",
-      "ref": "3f7a2881e27abdd16fde113ac422212887e56675",
+      "ref": "a56ac63ccf027d14326dc6ea0bbd1bbfbd949eaa",
       "version": "1.0.0-consolidated"
     }
   },
